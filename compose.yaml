@@ -26,6 +26,8 @@ services:
       GUICHETO_DB_URL: jdbc:postgresql://postgres:5432/guicheto
       GUICHETO_OWNER_PASSWORD: ${GUICHETO_OWNER_PASSWORD:?set it in .env}
       GUICHETO_APP_PASSWORD: ${GUICHETO_APP_PASSWORD:?set it in .env}
+      GUICHETO_JWT_SECRET: ${GUICHETO_JWT_SECRET:?set it in .env}
+      GUICHETO_JWT_LIFETIME: ${GUICHETO_JWT_LIFETIME:-12h}
     depends_on:
       postgres:
         condition: service_healthy
