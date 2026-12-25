@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: guicheto
+  datasource:
+    url: ${GUICHETO_BASE_URL}
+    username: guicheto_app
+    password: ${GUICHETO_APP_MOT_DE_PASSE}
+  flyway:
+    user: guicheto_proprietaire
+    password: ${GUICHETO_PROPRIETAIRE_MOT_DE_PASSE}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
