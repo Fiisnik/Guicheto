@@ -18,3 +18,9 @@ management:
     web:
       exposure:
         include: health
+
+guicheto:
+  jwt:
+    secret: ${GUICHETO_JWT_SECRET}
+    issuer: guicheto
+    lifetime: 12h

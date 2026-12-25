@@ -12,6 +12,7 @@ public class TestPostgres {
 
     private static final String OWNER_PASSWORD = UUID.randomUUID().toString();
     private static final String APP_PASSWORD = UUID.randomUUID().toString();
+    private static final String JWT_SECRET = UUID.randomUUID().toString();
 
     @Bean
     PostgreSQLContainer postgres() {
@@ -31,6 +32,7 @@ public class TestPostgres {
             properties.add("GUICHETO_DB_URL", postgres::getJdbcUrl);
             properties.add("GUICHETO_APP_PASSWORD", () -> APP_PASSWORD);
             properties.add("GUICHETO_OWNER_PASSWORD", () -> OWNER_PASSWORD);
+            properties.add("GUICHETO_JWT_SECRET", () -> JWT_SECRET);
         };
     }
 }

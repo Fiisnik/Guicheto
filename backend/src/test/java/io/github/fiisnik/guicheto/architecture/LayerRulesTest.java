@@ -23,7 +23,6 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-// allowEmptyShould(true): no module exists yet. Remove it from each rule as soon as it has a class to check.
 @AnalyzeClasses(packagesOf = GuichetoApplication.class, importOptions = DoNotIncludeTests.class)
 class LayerRulesTest {
 
@@ -42,8 +41,7 @@ class LayerRulesTest {
             .that()
             .resideInAPackage(DOMAIN)
             .should()
-            .onlyDependOnClassesThat(resideInAnyPackage("java..", LOMBOK, SHARED, DOMAIN))
-            .allowEmptyShould(true);
+            .onlyDependOnClassesThat(resideInAnyPackage("java..", LOMBOK, SHARED, DOMAIN));
 
     @ArchTest
     static final ArchRule the_application_layer_only_knows_service_and_transactional = classes()
@@ -56,8 +54,7 @@ class LayerRulesTest {
                             .or(type(Transactional.class))
                             // Default values of @Transactional, present in every annotated class.
                             .or(type(Isolation.class))
-                            .or(type(Propagation.class)))
-            .allowEmptyShould(true);
+                            .or(type(Propagation.class)));
 
     @ArchTest
     static final ArchRule a_use_case_has_an_execute_method = classes()
@@ -65,8 +62,7 @@ class LayerRulesTest {
             .resideInAPackage(APPLICATION)
             .and()
             .areAnnotatedWith(Service.class)
-            .should(have(anExecuteMethod()))
-            .allowEmptyShould(true);
+            .should(have(anExecuteMethod()));
 
     @ArchTest
     static final ArchRule an_application_interface_is_a_port = classes()
@@ -75,8 +71,7 @@ class LayerRulesTest {
             .and()
             .areInterfaces()
             .should()
-            .resideInAPackage(PORTS)
-            .allowEmptyShould(true);
+            .resideInAPackage(PORTS);
 
     @ArchTest
     static final ArchRule jpa_entities_live_in_the_infrastructure = classes()
@@ -85,8 +80,7 @@ class LayerRulesTest {
             .or()
             .areAnnotatedWith(Embeddable.class)
             .should()
-            .resideInAPackage(INFRASTRUCTURE)
-            .allowEmptyShould(true);
+            .resideInAPackage(INFRASTRUCTURE);
 
     @ArchTest
     static final ArchRule an_entity_never_leaves_the_infrastructure = noClasses()
