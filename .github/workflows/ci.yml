@@ -12,6 +12,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Maven Central limite les machines partagées de GitHub (erreur 429). mvnw vérifie toujours l'empreinte du fichier.
+  MVNW_REPOURL: https://maven-central.storage-download.googleapis.com/maven2
+
 defaults:
   run:
     working-directory: backend
