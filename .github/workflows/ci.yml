@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Maven Central limite les machines partagées de GitHub (erreur 429). mvnw vérifie toujours l'empreinte du fichier.
+  # Maven Central throttles GitHub's shared runners (HTTP 429). mvnw still checks the file's checksum.
   MVNW_REPOURL: https://maven-central.storage-download.googleapis.com/maven2
 
 defaults:
@@ -21,8 +21,8 @@ defaults:
     working-directory: backend
 
 jobs:
-  qualite:
-    name: Qualité et tests rapides
+  quality:
+    name: Quality and fast tests
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -39,7 +39,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: rapports-qualite
+          name: quality-reports
           path: |
             backend/target/surefire-reports/
             backend/target/pmd.xml
@@ -47,8 +47,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  conteneurs:
-    name: Tests avec PostgreSQL
+  containers:
+    name: PostgreSQL tests
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -61,11 +61,11 @@ jobs:
           java-version: 25
           cache: maven
           cache-dependency-path: backend/pom.xml
-      - run: ./mvnw -B -ntp verify -Pconteneurs
+      - run: ./mvnw -B -ntp verify -Pcontainers
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: rapports-conteneurs
+          name: container-reports
           path: backend/target/failsafe-reports/
           if-no-files-found: ignore
           retention-days: 7

@@ -23,53 +23,53 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-// allowEmptyShould(true) : aucun module n'existe encore. À retirer de chaque règle dès qu'elle a une classe à vérifier.
+// allowEmptyShould(true): no module exists yet. Remove it from each rule as soon as it has a class to check.
 @AnalyzeClasses(packagesOf = GuichetoApplication.class, importOptions = DoNotIncludeTests.class)
-class ReglesCouchesTest {
+class LayerRulesTest {
 
-    private static final String RACINE = "io.github.fiisnik.guicheto.";
-    // Lombok marque son code avec @lombok.Generated.
+    private static final String ROOT = "io.github.fiisnik.guicheto.";
+    // Lombok marks its code with @lombok.Generated.
     private static final String LOMBOK = "lombok";
-    private static final String PARTAGE = RACINE + "partage..";
-    private static final String API_D_UN_MODULE = RACINE + "*";
-    private static final String DOMAINE = RACINE + "*.domain..";
-    private static final String APPLICATION = RACINE + "*.application..";
-    private static final String PORTS = RACINE + "*.application.port..";
-    private static final String INFRASTRUCTURE = RACINE + "*.infrastructure..";
+    private static final String SHARED = ROOT + "shared..";
+    private static final String MODULE_API = ROOT + "*";
+    private static final String DOMAIN = ROOT + "*.domain..";
+    private static final String APPLICATION = ROOT + "*.application..";
+    private static final String PORTS = ROOT + "*.application.port..";
+    private static final String INFRASTRUCTURE = ROOT + "*.infrastructure..";
 
     @ArchTest
-    static final ArchRule le_domaine_est_du_java_pur = classes()
+    static final ArchRule the_domain_is_plain_java = classes()
             .that()
-            .resideInAPackage(DOMAINE)
+            .resideInAPackage(DOMAIN)
             .should()
-            .onlyDependOnClassesThat(resideInAnyPackage("java..", LOMBOK, PARTAGE, DOMAINE))
+            .onlyDependOnClassesThat(resideInAnyPackage("java..", LOMBOK, SHARED, DOMAIN))
             .allowEmptyShould(true);
 
     @ArchTest
-    static final ArchRule l_application_ne_connait_que_service_et_transactional = classes()
+    static final ArchRule the_application_layer_only_knows_service_and_transactional = classes()
             .that()
             .resideInAPackage(APPLICATION)
             .should()
             .onlyDependOnClassesThat(
-                    resideInAnyPackage("java..", "org.slf4j..", LOMBOK, PARTAGE, API_D_UN_MODULE, DOMAINE, APPLICATION)
+                    resideInAnyPackage("java..", "org.slf4j..", LOMBOK, SHARED, MODULE_API, DOMAIN, APPLICATION)
                             .or(type(Service.class))
                             .or(type(Transactional.class))
-                            // Valeurs par défaut de @Transactional, présentes dans chaque classe annotée.
+                            // Default values of @Transactional, present in every annotated class.
                             .or(type(Isolation.class))
                             .or(type(Propagation.class)))
             .allowEmptyShould(true);
 
     @ArchTest
-    static final ArchRule un_cas_d_usage_a_une_methode_executer = classes()
+    static final ArchRule a_use_case_has_an_execute_method = classes()
             .that()
             .resideInAPackage(APPLICATION)
             .and()
             .areAnnotatedWith(Service.class)
-            .should(have(uneMethodeExecuter()))
+            .should(have(anExecuteMethod()))
             .allowEmptyShould(true);
 
     @ArchTest
-    static final ArchRule une_interface_de_l_application_est_un_port = classes()
+    static final ArchRule an_application_interface_is_a_port = classes()
             .that()
             .resideInAPackage(APPLICATION)
             .and()
@@ -79,7 +79,7 @@ class ReglesCouchesTest {
             .allowEmptyShould(true);
 
     @ArchTest
-    static final ArchRule les_entites_jpa_sont_dans_l_infrastructure = classes()
+    static final ArchRule jpa_entities_live_in_the_infrastructure = classes()
             .that()
             .areAnnotatedWith(Entity.class)
             .or()
@@ -89,7 +89,7 @@ class ReglesCouchesTest {
             .allowEmptyShould(true);
 
     @ArchTest
-    static final ArchRule une_entite_ne_sort_pas_de_l_infrastructure = noClasses()
+    static final ArchRule an_entity_never_leaves_the_infrastructure = noClasses()
             .that()
             .resideOutsideOfPackage(INFRASTRUCTURE)
             .should()
@@ -97,17 +97,17 @@ class ReglesCouchesTest {
             .areAnnotatedWith(Entity.class);
 
     @ArchTest
-    static final ArchRule un_depot_n_a_pas_de_lecture_sans_commerce = noClasses()
+    static final ArchRule a_repository_cannot_read_without_a_shop = noClasses()
             .should()
             .beAssignableTo(CrudRepository.class)
             .orShould()
             .beAssignableTo(PagingAndSortingRepository.class);
 
-    private static DescribedPredicate<JavaClass> uneMethodeExecuter() {
+    private static DescribedPredicate<JavaClass> anExecuteMethod() {
         return DescribedPredicate.describe(
-                "une méthode publique executer",
-                classe -> classe.getMethods().stream()
-                        .anyMatch(methode -> methode.getName().equals("executer")
-                                && methode.getModifiers().contains(JavaModifier.PUBLIC)));
+                "a public execute method",
+                type -> type.getMethods().stream()
+                        .anyMatch(method -> method.getName().equals("execute")
+                                && method.getModifiers().contains(JavaModifier.PUBLIC)));
     }
 }

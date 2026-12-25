@@ -1,4 +1,4 @@
-package io.github.fiisnik.guicheto.technique.securite;
+package io.github.fiisnik.guicheto.platform.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,23 +10,23 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
 @Configuration(proxyBeanMethods = false)
-class ConfigurationSecurite {
+class SecurityConfiguration {
 
-    private static final String[] ADRESSES_PUBLIQUES = {
+    private static final String[] PUBLIC_PATHS = {
         "/actuator/health", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**"
     };
 
     @Bean
-    SecurityFilterChain accesApi(HttpSecurity http) {
-        return http.authorizeHttpRequests(acces -> acces.requestMatchers(ADRESSES_PUBLIQUES)
+    SecurityFilterChain apiAccess(HttpSecurity http) {
+        return http.authorizeHttpRequests(requests -> requests.requestMatchers(PUBLIC_PATHS)
                         .permitAll()
                         .anyRequest()
                         .authenticated())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                // Aucun cookie de session : le navigateur n'envoie rien tout seul, donc pas de CSRF possible.
+                // No session cookie: the browser sends nothing on its own, so CSRF is not possible.
                 .csrf(AbstractHttpConfigurer::disable)
                 .exceptionHandling(
-                        erreurs -> erreurs.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                        errors -> errors.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .build();
     }
 }

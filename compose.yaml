@@ -5,16 +5,16 @@ services:
     image: postgres:18.7
     environment:
       POSTGRES_DB: guicheto
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à remplir dans .env}
-      GUICHETO_PROPRIETAIRE_MOT_DE_PASSE: ${GUICHETO_PROPRIETAIRE_MOT_DE_PASSE:?à remplir dans .env}
-      GUICHETO_APP_MOT_DE_PASSE: ${GUICHETO_APP_MOT_DE_PASSE:?à remplir dans .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+      GUICHETO_OWNER_PASSWORD: ${GUICHETO_OWNER_PASSWORD:?set it in .env}
+      GUICHETO_APP_PASSWORD: ${GUICHETO_APP_PASSWORD:?set it in .env}
     volumes:
-      - donnees-postgres:/var/lib/postgresql
+      - postgres-data:/var/lib/postgresql
       - ./docker/postgres:/docker-entrypoint-initdb.d:ro
     ports:
-      - "127.0.0.1:${GUICHETO_BASE_PORT:-5433}:5432"
+      - "127.0.0.1:${GUICHETO_DB_PORT:-5433}:5432"
     healthcheck:
-      # Par TCP : pendant la création des rôles, PostgreSQL ne répond que par son socket local.
+      # Over TCP: while the roles are being created, PostgreSQL only answers on its local socket.
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "guicheto"]
       interval: 5s
       timeout: 3s
@@ -23,9 +23,9 @@ services:
   backend:
     build: ./backend
     environment:
-      GUICHETO_BASE_URL: jdbc:postgresql://postgres:5432/guicheto
-      GUICHETO_PROPRIETAIRE_MOT_DE_PASSE: ${GUICHETO_PROPRIETAIRE_MOT_DE_PASSE:?à remplir dans .env}
-      GUICHETO_APP_MOT_DE_PASSE: ${GUICHETO_APP_MOT_DE_PASSE:?à remplir dans .env}
+      GUICHETO_DB_URL: jdbc:postgresql://postgres:5432/guicheto
+      GUICHETO_OWNER_PASSWORD: ${GUICHETO_OWNER_PASSWORD:?set it in .env}
+      GUICHETO_APP_PASSWORD: ${GUICHETO_APP_PASSWORD:?set it in .env}
     depends_on:
       postgres:
         condition: service_healthy
@@ -33,4 +33,4 @@ services:
       - "127.0.0.1:${GUICHETO_API_PORT:-8080}:8080"
 
 volumes:
-  donnees-postgres:
+  postgres-data:
