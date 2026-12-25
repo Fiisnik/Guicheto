@@ -1,54 +1,54 @@
-# Vocabulaire
+# Glossary
 
-Les mêmes mots partout : dans les discussions, les écrans, le code et la base. Si un mot change ici, il change aussi dans le code.
+The same words everywhere: in discussions, screens, code and database. If a word changes here, it also changes in the code.
 
-## Les mots du métier
+## Business words
 
-| Mot | Dans le code | Sens |
+| Word | In the code | Meaning |
 |---|---|---|
-| Commerce | `Commerce` | Une boutique de la plateforme. En base, son identifiant est `tenant_id`. |
-| Client | `Client` | La personne qui commande, sans compte. Elle suit sa commande avec un lien secret. |
-| Commerçant | `Commercant` | La personne qui gère un commerce, avec un compte. |
-| Produit | `Produit` | Ce qui est vendu, avec un prix et un coût en points. |
-| Disponible | `disponible` | Ce qu'on peut encore vendre, réservations déjà retirées. Jamais négatif. |
-| Panier | `Panier` | Brouillon du client. Il ne bloque rien. |
-| Réservation | `Reservation` | Produits et place dans un créneau, bloqués le temps de payer. |
-| Expiration | `Expiration` | Fin d'une réservation non payée. Tout redevient disponible, une seule fois. |
-| Créneau | `Creneau` | Période de retrait, par exemple de 12 h à 12 h 15. |
-| Point | `Point` | Mesure de l'effort de préparation d'un produit. |
-| Capacité | `Capacite` | Nombre maximum de points dans un créneau. |
-| Commande | `Commande` | Ce que le client a validé, avec son état. |
-| Paiement tardif | `PaiementTardif` | Paiement reçu après l'expiration ou l'annulation. Il est remboursé. |
-| Remboursement | `Remboursement` | Retour de la totalité du paiement, jamais d'une partie. |
-| Retrait | `Retrait` | Remise de la commande au client, après lecture du QR code. |
+| Shop | `Shop` | A business on the platform. In the database, its identifier is `shop_id`. |
+| Customer | `Customer` | The person who orders, without an account. They follow their order with a secret link. |
+| Merchant | `Merchant` | The person who manages a shop, with an account. |
+| Product | `Product` | What is sold, with a price and a cost in points. |
+| Available | `available` | What can still be sold, reservations already taken out. Never negative. |
+| Basket | `Basket` | The customer's draft. It holds nothing. |
+| Reservation | `Reservation` | Products and a place in a slot, held while the customer pays. |
+| Expiry | `Expiry` | The end of an unpaid reservation. Everything becomes available again, only once. |
+| Slot | `Slot` | A pickup period, for example from 12:00 to 12:15. |
+| Point | `Point` | A measure of the effort needed to prepare a product. |
+| Capacity | `Capacity` | The maximum number of points in a slot. |
+| Order | `Order` | What the customer confirmed, with its state. |
+| Late payment | `LatePayment` | A payment received after the order expired or was cancelled. It is refunded. |
+| Refund | `Refund` | The whole payment given back, never a part of it. |
+| Pickup | `Pickup` | Handing the order to the customer, after reading the QR code. |
 
-À ne pas confondre : le **panier** est une envie, la **réservation** est une promesse de quelques minutes, la **commande payée** est un engagement.
+Not to be confused: the **basket** is a wish, the **reservation** is a promise for a few minutes, the **paid order** is a commitment.
 
-## Les états d'une commande
+## Order states
 
-| État | Dans le code | Peut devenir |
+| State | In the code | Can become |
 |---|---|---|
-| En attente de paiement | `EN_ATTENTE_DE_PAIEMENT` | Payée, Expirée, Annulée |
-| Payée | `PAYEE` | En préparation, Remboursement en cours |
-| En préparation | `EN_PREPARATION` | Prête, Remboursement en cours |
-| Prête | `PRETE` | Retirée, Non retirée |
-| Retirée | `RETIREE` | rien, c'est fini |
-| Non retirée | `NON_RETIREE` | rien, sans remboursement automatique |
-| Expirée | `EXPIREE` | Remboursement en cours, si un paiement tardif arrive |
-| Annulée | `ANNULEE` | Remboursement en cours, si un paiement tardif arrive |
-| Remboursement en cours | `REMBOURSEMENT_EN_COURS` | Remboursée, Remboursement échoué |
-| Remboursement échoué | `REMBOURSEMENT_ECHOUE` | Remboursement en cours, par une nouvelle tentative |
-| Remboursée | `REMBOURSEE` | Remboursement échoué, seulement si Stripe l'annonce après coup |
+| Awaiting payment | `AWAITING_PAYMENT` | Paid, Expired, Cancelled |
+| Paid | `PAID` | In preparation, Refund pending |
+| In preparation | `IN_PREPARATION` | Ready, Refund pending |
+| Ready | `READY` | Picked up, Not picked up |
+| Picked up | `PICKED_UP` | nothing, it is over |
+| Not picked up | `NOT_PICKED_UP` | nothing, no automatic refund |
+| Expired | `EXPIRED` | Refund pending, if a late payment arrives |
+| Cancelled | `CANCELLED` | Refund pending, if a late payment arrives |
+| Refund pending | `REFUND_PENDING` | Refunded, Refund failed |
+| Refund failed | `REFUND_FAILED` | Refund pending, through a new attempt |
+| Refunded | `REFUNDED` | Refund failed, only if Stripe reports it afterwards |
 
-Tout autre changement est refusé.
+Any other change is refused.
 
-- Une commande devient « Non retirée » quand le commerçant le décide.
-- Au début d'un remboursement, le stock et la place sont rendus si la commande était « Payée ». Si la préparation a commencé, ils ne le sont pas.
+- An order becomes "Not picked up" when the merchant decides so.
+- When a refund starts, the stock and the place are given back if the order was "Paid". If preparation has started, they are not.
 
-## Les événements
+## Events
 
-| Événement | Quand | Qui réagit |
+| Event | When | Who reacts |
 |---|---|---|
-| `CommandePayee` | Le paiement est confirmé | Écran du commerçant, email de confirmation |
-| `CommandePrete` | Le commerçant a fini de préparer | Suivi du client, email |
-| `CommandeRemboursee` | Le remboursement est confirmé | Écran du commerçant, email |
+| `OrderPaid` | The payment is confirmed | Merchant screen, confirmation email |
+| `OrderReady` | The merchant has finished preparing | Customer tracking page, email |
+| `OrderRefunded` | The refund is confirmed | Merchant screen, email |

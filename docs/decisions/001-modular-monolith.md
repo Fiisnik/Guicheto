@@ -1,9 +1,9 @@
-# 001. Une seule application, découpée en modules
+# 001. One application, split into modules
 
-**Problème.** Le projet a plusieurs domaines (catalogue, créneaux, commandes, paiements) et une seule personne pour le construire.
+**Problem.** The project has several domains (catalog, slots, orders, payments) and one person to build it.
 
-**Options.** Des microservices, un monolithe en couches, ou un monolithe découpé en modules.
+**Options.** Microservices, a layered monolith, or a monolith split into modules.
 
-**Choix.** Un monolithe modulaire. Chaque module a ses trois couches et ne montre aux autres que ce qui est à sa racine. Des tests vérifient ces frontières.
+**Choice.** A modular monolith. Each module has its own three layers and only shows the others what sits at its root. Tests check these boundaries.
 
-**Ce qu'on perd.** Un module ne peut pas être déployé ou agrandi seul. La frontière est vérifiée par un test, pas par le réseau ni par la compilation.
+**What we lose.** A module cannot be deployed or scaled alone. The boundary is checked by a test, not by the network or the compiler.

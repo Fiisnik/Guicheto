@@ -1,38 +1,38 @@
 # Guicheto
 
-Click & Collect partagé par plusieurs commerces alimentaires. Le client commande, paie et retire à l'heure choisie, sans qu'un produit soit vendu deux fois ni qu'un commerce voie les données d'un autre.
+Click & Collect shared by several food shops. The customer orders, pays and picks up at the chosen time. No product is sold twice, and no shop sees another shop's data.
 
-**En construction.** Aujourd'hui, le dépôt contient la conception et le socle du backend : démarrage, base de données avec deux rôles, accès fermés par défaut, contrôles de qualité. Aucune fonctionnalité pour les clients ou les commerçants n'est encore écrite.
+**Work in progress.** Today, the repository contains the design and the foundation of the backend: startup, a database with two roles, access closed by default, quality checks. No feature for customers or merchants is written yet.
 
-## Lancer
+## Run
 
-Il faut Docker. Copier `.env.example` en `.env`, y choisir trois mots de passe, puis :
+You need Docker. Copy `.env.example` to `.env`, choose three passwords in it, then:
 
 ```
 docker compose up --build
 ```
 
-- État de l'application : http://localhost:8080/actuator/health
-- Description de l'API, vide pour l'instant : http://localhost:8080/swagger-ui.html
+- Application health: http://localhost:8080/actuator/health
+- API description, empty for now: http://localhost:8080/swagger-ui.html
 
-`docker compose down -v` arrête tout et efface la base.
+`docker compose down -v` stops everything and erases the database.
 
-## Tester
+## Test
 
-Il faut Java 25 et Docker. Maven se télécharge tout seul.
+You need Java 25 and Docker. Maven downloads itself.
 
 ```
 cd backend
-./mvnw verify                 tout, comme avant d'envoyer du code
-./mvnw verify -DskipITs       qualité et tests rapides, sans Docker
-./mvnw verify -Pconteneurs    seulement les tests avec PostgreSQL
-./mvnw spotless:apply         remet le code en forme
+./mvnw verify                 everything, as before pushing code
+./mvnw verify -DskipITs       quality checks and fast tests, without Docker
+./mvnw verify -Pcontainers    only the PostgreSQL tests
+./mvnw spotless:apply         formats the code
 ```
 
-Sous PowerShell : `.\mvnw.cmd`. La CI lance les deux commandes du milieu, en parallèle.
+In PowerShell: `.\mvnw.cmd`. The CI runs the two middle commands, in parallel.
 
-## Comprendre
+## Understand
 
-- [Architecture du backend](docs/architecture.md)
-- [Vocabulaire du métier](docs/vocabulaire.md)
-- [Récits et critères d'acceptation](docs/recits.md)
+- [Backend architecture](docs/architecture.md)
+- [Business glossary](docs/glossary.md)
+- [User stories and acceptance criteria](docs/user-stories.md)

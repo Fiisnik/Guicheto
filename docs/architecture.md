@@ -1,188 +1,188 @@
-# Architecture du backend
+# Backend architecture
 
-État : **validée le 25 décembre 2026**, avant l'écriture du code.
+Status: **approved on 25 December 2026**, before the code was written.
 
-En une phrase : une seule application, six modules, trois couches par module. Réserver se fait dans une seule transaction PostgreSQL, et rien d'extérieur (Stripe, email) n'est appelé pendant une transaction.
+In one sentence: a single application, six modules, three layers per module. Reserving happens in one PostgreSQL transaction, and nothing external (Stripe, email) is called during a transaction.
 
-## 1. Les modules
+## 1. Modules
 
-| Module | Agrégats | Règles protégées |
+| Module | Aggregates | Rules it protects |
 |---|---|---|
-| `boutiques` | `Commerce`, `CompteCommercant` | Adresse web unique. Un compte appartient à un seul commerce. |
-| `catalogue` | `Produit`, `Stock` | Prix positif. **Le disponible n'est jamais négatif.** |
-| `creneaux` | `Creneau` | **Les points pris ne dépassent jamais la capacité.** Pas de créneaux qui se chevauchent. |
-| `commandes` | `Commande`, avec ses lignes et sa réservation | **Seuls les changements d'état prévus.** Prix figés au moment de la commande. |
-| `paiements` | `Paiement`, `Remboursement` | Un paiement par commande. Un remboursement est toujours total. |
-| `notifications` | `Email` | Un email par commande et par type. |
+| `shops` | `Shop`, `MerchantAccount` | Unique web address. An account belongs to a single shop. |
+| `catalog` | `Product`, `Stock` | Positive price. **The available quantity is never negative.** |
+| `slots` | `Slot` | **Used points never exceed the capacity.** No overlapping slots. |
+| `orders` | `Order`, with its lines and its reservation | **Only the planned state changes.** Prices frozen when the order is placed. |
+| `payments` | `Payment`, `Refund` | One payment per order. A refund is always for the full amount. |
+| `notifications` | `Email` | One email per order and per type. |
 
-Deux paquets sans métier : `partage` (`CommerceId`, `Montant`, `Points`, erreurs) et `technique` (sécurité, erreurs HTTP, OpenAPI).
+Two packages without business rules: `shared` (`ShopId`, `Money`, `Points`, errors) and `platform` (security, HTTP errors, OpenAPI).
 
 ```mermaid
 flowchart LR
-  notifications --> commandes
-  commandes --> catalogue
-  commandes --> creneaux
-  commandes --> paiements
-  commandes --> boutiques
-  catalogue --> boutiques
-  creneaux --> boutiques
+  notifications --> orders
+  orders --> catalog
+  orders --> slots
+  orders --> payments
+  orders --> shops
+  catalog --> shops
+  slots --> shops
 ```
 
-Aucune flèche ne revient en arrière. `paiements` ne connaît aucun autre module : il annonce un résultat par une interface que `commandes` implémente.
+No arrow goes backwards. `payments` knows no other module: it announces a result through an interface that `orders` implements.
 
-**Appel direct ou événement ?** Une seule question : *si l'autre échoue, dois-je échouer aussi ?* Oui (stock, place, argent) : appel d'une interface publique, même transaction. Non (email, écran en direct) : événement après la transaction.
+**Direct call or event?** One question only: *if the other one fails, must I fail too?* Yes (stock, place, money): call a public interface, in the same transaction. No (email, live screen): publish an event after the transaction.
 
-## 2. L'arborescence
+## 2. Folder tree
 
 ```
 Guicheto/
 ├─ .github/workflows/
 ├─ docs/
 ├─ compose.yaml   .env.example   README.md
-├─ frontend/                              plus tard
+├─ frontend/                              later
 └─ backend/
    ├─ pom.xml   lombok.config
    └─ src/
       ├─ main/java/io/github/fiisnik/guicheto/
       │  ├─ GuichetoApplication.java
-      │  ├─ partage/
-      │  ├─ technique/        securite/  web/  openapi/
-      │  ├─ boutiques/        domain/  application/  infrastructure/
-      │  ├─ catalogue/        domain/  application/  infrastructure/
-      │  ├─ creneaux/         domain/  application/  infrastructure/
-      │  ├─ commandes/        domain/  application/  infrastructure/
-      │  ├─ paiements/        domain/  application/  infrastructure/
+      │  ├─ shared/
+      │  ├─ platform/         security/  web/  openapi/
+      │  ├─ shops/            domain/  application/  infrastructure/
+      │  ├─ catalog/          domain/  application/  infrastructure/
+      │  ├─ slots/            domain/  application/  infrastructure/
+      │  ├─ orders/           domain/  application/  infrastructure/
+      │  ├─ payments/         domain/  application/  infrastructure/
       │  └─ notifications/    domain/  application/  infrastructure/
       ├─ main/resources/      application.yaml   db/migration/
       └─ test/java/io/github/fiisnik/guicheto/
-         ├─ architecture/     couches, frontières entre modules
-         ├─ parcours/         100 clients, séparation des commerces, bout en bout
-         └─ (mêmes paquets que le code)
+         ├─ architecture/     layers, module boundaries
+         ├─ scenarios/        100 customers, shop isolation, end to end
+         └─ (same packages as the code)
 ```
 
-Un module en détail :
+One module in detail:
 
 ```
-catalogue/
-├─ ReservationProduits.java               public : ce que les autres modules peuvent appeler
-├─ package-info.java                      dépendances permises
-├─ domain/                                Java pur
-│  ├─ Produit.java   ProduitId.java
-│  ├─ Stock.java     Quantite.java
-│  └─ StockInsuffisant.java   ProduitIntrouvable.java
-├─ application/                           les cas d'usage
-│  ├─ VoirVitrine.java   GererProduits.java   AjusterStock.java
-│  ├─ ReserverProduits.java               implémente ReservationProduits
-│  └─ port/   ProduitRepository.java   StockRepository.java
+catalog/
+├─ ProductReservation.java                public: what other modules may call
+├─ package-info.java                      allowed dependencies
+├─ domain/                                plain Java
+│  ├─ Product.java   ProductId.java
+│  ├─ Stock.java     Quantity.java
+│  └─ InsufficientStock.java   ProductNotFound.java
+├─ application/                           the use cases
+│  ├─ ViewStorefront.java   ManageProducts.java   AdjustStock.java
+│  ├─ ReserveProducts.java                implements ProductReservation
+│  └─ port/   ProductRepository.java   StockRepository.java
 └─ infrastructure/
-   ├─ web/            VitrineController, ProduitController, requêtes et réponses
-   └─ persistence/    ProduitEntity, StockEntity, mapper, implémentation des ports
+   ├─ web/            StorefrontController, ProductController, requests and responses
+   └─ persistence/    ProductEntity, StockEntity, mapper, port implementations
 ```
 
-- Ce qui est posé directement dans `catalogue/` est public. Les trois sous-dossiers sont privés.
-- `domain` ne connaît ni Spring ni JPA. `application` connaît seulement `@Service` et `@Transactional`.
-- Un cas d'usage est une classe avec une méthode `executer`. Pas d'interface en double : une interface existe seulement quand elle sert à remplacer quelque chose.
+- What sits directly in `catalog/` is public. The three subfolders are private.
+- `domain` knows neither Spring nor JPA. `application` only knows `@Service` and `@Transactional`.
+- A use case is a class with an `execute` method. No duplicate interfaces: an interface only exists when it is there to replace something.
 
-## 3. La base de données
+## 3. Database
 
-PostgreSQL 18, un schéma par module, onze tables avant l'étape 7. Toutes les tables d'un commerce ont un `tenant_id`.
+PostgreSQL 18, one schema per module, eleven tables before step 7. Every table owned by a shop has a `shop_id`.
 
 ```mermaid
 erDiagram
-  commerce ||--o{ compte_commercant : emploie
-  commerce ||--o{ produit : vend
-  commerce ||--o{ creneau : propose
-  commerce ||--o{ compteur_commande : numerote
-  produit ||--|| stock : a
-  creneau ||--o{ commande : accueille
-  commande ||--|{ ligne_commande : contient
-  produit ||--o{ ligne_commande : "est commande"
-  commande ||--o| paiement : "payee par"
-  paiement ||--o{ remboursement : "rendu par"
+  shop ||--o{ merchant_account : employs
+  shop ||--o{ product : sells
+  shop ||--o{ slot : offers
+  shop ||--o{ order_counter : numbers
+  product ||--|| stock : has
+  slot ||--o{ customer_order : hosts
+  customer_order ||--|{ order_line : contains
+  product ||--o{ order_line : "is ordered in"
+  customer_order ||--o| payment : "paid by"
+  payment ||--o{ refund : "given back by"
 ```
 
-| Table | Colonnes importantes | Garde-fous en base |
+| Table | Main columns | Safeguards in the database |
 |---|---|---|
-| `boutiques.commerce` | `slug`, `nom`, `fuseau`, couleurs, `horaires` (jsonb) | `slug` unique |
-| `boutiques.compte_commercant` | `email`, `mot_de_passe` haché | `email` unique |
-| `catalogue.produit` | `nom`, `prix_centimes`, `points`, `actif` | prix > 0 |
-| `catalogue.stock` | `produit_id`, `disponible` | **`disponible >= 0`** |
-| `creneaux.creneau` | `debut`, `fin`, `capacite_points`, `points_pris`, `ouvert` | **`points_pris` entre 0 et la capacité**, début unique |
-| `commandes.commande` | `etat`, `cle_client`, `expire_a`, `creneau_id`, `points_total`, `total_centimes`, `jour_retrait`, `numero`, `jeton_suivi`, `jeton_retrait` | `cle_client`, `jeton_retrait` et numéro du jour uniques par commerce ; total ≥ 50 centimes |
-| `commandes.ligne_commande` | produit, nom et prix **copiés**, `quantite` | quantité > 0 |
-| `commandes.compteur_commande` | `jour`, `dernier` | un compteur par commerce et par jour |
-| `paiements.paiement` | `statut`, `montant_centimes`, identifiants Stripe, `paye_a` | un paiement par commande |
-| `paiements.remboursement` | `statut`, `stripe_refund_id`, `motif_echec` | un seul remboursement actif par paiement |
+| `shops.shop` | `slug`, `name`, `time_zone`, colours, `opening_hours` (jsonb) | unique `slug` |
+| `shops.merchant_account` | `email`, `password_hash` | unique `email` |
+| `catalog.product` | `name`, `price_cents`, `points`, `active` | price > 0 |
+| `catalog.stock` | `product_id`, `available` | **`available >= 0`** |
+| `slots.slot` | `starts_at`, `ends_at`, `capacity_points`, `used_points`, `open` | **`used_points` between 0 and the capacity**, unique start |
+| `orders.customer_order` | `state`, `client_key`, `expires_at`, `slot_id`, `total_points`, `total_cents`, `pickup_day`, `number`, `tracking_token`, `pickup_token` | `client_key`, `pickup_token` and daily number unique per shop; total ≥ 50 cents |
+| `orders.order_line` | product, **copied** name and price, `quantity` | quantity > 0 |
+| `orders.order_counter` | `day`, `last_number` | one counter per shop and per day |
+| `payments.payment` | `status`, `amount_cents`, Stripe identifiers, `paid_at` | one payment per order |
+| `payments.refund` | `status`, `stripe_refund_id`, `failure_reason` | a single active refund per payment |
 
-La onzième, `paiements.message_stripe`, garde l'identifiant des messages déjà traités. L'étape 7 ajoute `notifications.outbox`, puis `notifications.email` avec Kafka.
+The eleventh, `payments.stripe_message`, keeps the identifiers of the messages already handled. Step 7 adds `notifications.outbox`, then `notifications.email` with Kafka.
 
-- **Clés étrangères avec le commerce** : `(tenant_id, produit_id)`. La base refuse une commande de la pâtisserie qui vise un plat du restaurant.
-- **Identifiants** : UUID v7 créés par l'application. **Argent** : centimes. **Dates** : UTC, affichées dans le fuseau du commerce.
-- **Entités JPA séparées du domaine**, reliées par un mapper écrit à la main. Une entité ne sort jamais de `infrastructure`.
-- **Lombok** : `@Getter`, `@RequiredArgsConstructor`, constructeur protégé pour JPA. `@Data`, `@Setter` et `@Builder` font échouer la compilation, car ils contournent les règles.
+- **Foreign keys include the shop**: `(shop_id, product_id)`. The database refuses an order of the pastry shop that points to a dish of the restaurant.
+- **Identifiers**: UUID v7 created by the application. **Money**: cents. **Dates**: UTC, displayed in the shop's time zone.
+- **JPA entities are separate from the domain**, linked by a hand-written mapper. An entity never leaves `infrastructure`.
+- **Lombok**: `@Getter`, `@RequiredArgsConstructor`, protected constructor for JPA. `@Data`, `@Setter` and `@Builder` break the build, because they bypass the rules.
 
-## 4. Réserver, tout ou rien
+## 4. Reserving, all or nothing
 
 ```
-PasserCommande, une seule transaction
- 1. lire les produits, les prix et les points, sans verrou
- 2. insérer la commande avec sa clé          un double clic s'arrête ici
- 3. retirer chaque produit du stock, triés   refus si un seul manque
- 4. prendre la place dans le créneau         refus si complet
- Un refus annule tout.
+PlaceOrder, one transaction
+ 1. read the products, prices and points, without a lock
+ 2. insert the order with its key            a double click stops here
+ 3. take each product from stock, sorted     refused if a single one is missing
+ 4. take the place in the slot               refused if full
+ One refusal cancels everything.
 ```
 
 ```sql
-UPDATE catalogue.stock SET disponible = disponible - :quantite
- WHERE tenant_id = :commerce AND produit_id = :produit AND disponible >= :quantite;
+UPDATE catalog.stock SET available = available - :quantity
+ WHERE shop_id = :shop AND product_id = :product AND available >= :quantity;
 ```
 
-- **Ordre des verrous, le même partout** : commande, stock trié, créneau, compteur, paiement. Deux ordres différents pourraient bloquer deux clients l'un contre l'autre.
-- **Double clic** : le navigateur envoie une clé par panier. Même clé et même panier : on renvoie la commande existante. Même clé et panier différent : refus.
-- **Règle assumée** : pour le stock et les créneaux, c'est PostgreSQL qui tranche, pas l'objet Java. Un objet en mémoire ne voit pas les 99 autres clients.
+- **Lock order, the same everywhere**: order, sorted stock, slot, counter, payment. Two different orders could make two customers block each other.
+- **Double click**: the browser sends one key per basket. Same key and same basket: the existing order is returned. Same key and a different basket: refused.
+- **A deliberate rule**: for stock and slots, PostgreSQL decides, not the Java object. An object in memory does not see the 99 other customers.
 
-## 5. Expirer et payer
+## 5. Expiring and paying
 
-- **Avant de libérer** une commande dont la page de paiement est ouverte, on demande à Stripe de la fermer. Si le client a déjà payé, sa commande devient payée. Si Stripe ne répond pas, on libère après 5 minutes de plus.
-- **Le stock est rendu une seule fois** : par la transaction qui quitte « En attente de paiement » vers « Expirée » ou « Annulée », ou « Payée » vers « Remboursement en cours ».
-- **Stripe n'est jamais appelé pendant une transaction** : on enregistre, on appelle, puis on enregistre le résultat après avoir revérifié l'état.
-- **Un message de Stripe est un signal** : on relit l'objet chez Stripe avant d'agir. Un délai dépassé n'est pas un échec.
-- **Une vérification régulière** rattrape les messages perdus.
-- **Le numéro de commande** est donné au paiement, par commerce et par jour. Un panier abandonné ne fait pas de trou.
+- **Before releasing** an order whose payment page is open, Stripe is asked to close it. If the customer has already paid, the order becomes paid. If Stripe does not answer, the order is released 5 minutes later.
+- **Stock is given back only once**: by the transaction that moves the order from "Awaiting payment" to "Expired" or "Cancelled", or from "Paid" to "Refund pending".
+- **Stripe is never called during a transaction**: save, call, then save the result after checking the state again.
+- **A Stripe message is a signal**: the object is read again from Stripe before acting. A timeout is not a failure.
+- **A regular check** catches up with lost messages.
+- **The order number** is given at payment, per shop and per day. An abandoned basket leaves no gap.
 
-## 6. Sécurité
+## 6. Security
 
-- **Commerçant** : Spring Security, mot de passe haché, JWT de 12 heures. Le commerce vient du jeton, jamais de la requête.
-- **Client** : pas de compte. Un lien secret pour suivre, un autre secret dans le QR code.
-- **Tout ce qui n'est pas ouvert explicitement est refusé.**
-- **Séparation des commerces** : le commerce est un paramètre obligatoire de chaque accès aux données, et une donnée d'un autre commerce répond « introuvable ». Les dépôts n'ont pas de `findById` sans commerce. Row-Level Security ajoute une protection dans la base à l'étape 7.
-- **Deux rôles PostgreSQL** dès le début : un pour les migrations, un plus limité pour l'application.
+- **Merchant**: Spring Security, hashed password, 12-hour JWT. The shop comes from the token, never from the request.
+- **Customer**: no account. One secret link to follow the order, another secret in the QR code.
+- **Anything not explicitly opened is refused.**
+- **Shop isolation**: the shop is a mandatory parameter of every data access, and another shop's data answers "not found". Repositories have no `findById` without a shop. Row-Level Security adds a protection in the database at step 7.
+- **Two PostgreSQL roles** from the start: one for migrations, a more limited one for the application.
 
-## 7. Les cas d'usage, dans l'ordre
+## 7. Use cases, in order
 
-| Étape | Cas d'usage |
+| Step | Use cases |
 |---|---|
-| 2 | `SeConnecter` |
-| 3 | `ConsulterBoutique`, `VoirVitrine`, `GererProduits`, `AjusterStock`, `ReserverProduits` |
-| 4 | `GererCreneaux`, `VoirCreneauxDisponibles`, `ReserverPlace`, `PasserCommande`, `SuivreCommande`, `AnnulerCommande`, `ExpirerCommandes` |
-| 5 | `OuvrirPaiementCommande`, `RecevoirMessageStripe`, `EnregistrerResultatPaiement`, `DemanderRemboursement`, `EnvoyerRemboursements`, `VerifierEcarts` |
-| 6 | `ListerCommandes`, `PreparerCommande`, `RemettreCommande`, `RembourserCommande`, `SuivreEnDirect` |
-| 7a | `EnvoyerEmails`, `EmailsEnEchec`, Row-Level Security |
+| 2 | `LogIn` |
+| 3 | `ViewShop`, `ViewStorefront`, `ManageProducts`, `AdjustStock`, `ReserveProducts` |
+| 4 | `ManageSlots`, `ViewAvailableSlots`, `ReservePlace`, `PlaceOrder`, `TrackOrder`, `CancelOrder`, `ExpireOrders` |
+| 5 | `OpenOrderPayment`, `ReceiveStripeMessage`, `RecordPaymentResult`, `RequestRefund`, `SendRefunds`, `CheckDiscrepancies` |
+| 6 | `ListOrders`, `PrepareOrder`, `HandOverOrder`, `RefundOrder`, `FollowLive` |
+| 7a | `SendEmails`, `FailedEmails`, Row-Level Security |
 | 7b | Kafka |
 
-## 8. Tests et qualité
+## 8. Tests and quality
 
-- **JUnit** sur le domaine, **Mockito** sur les cas d'usage, **Testcontainers** pour ce que la base décide.
-- **ArchUnit** vérifie les couches. **Spring Modulith** vérifie les frontières entre modules, et ne sert qu'à ça.
-- **Spotless** : même mise en forme partout. **PMD** : mauvaises pratiques et méthodes trop complexes. **SpotBugs** : vrais bugs trouvés dans le code compilé.
-- **GitHub Actions** lance exactement la même commande qu'en local : mise en forme, compilation, tests, PMD, SpotBugs.
+- **JUnit** on the domain, **Mockito** on the use cases, **Testcontainers** for what the database decides.
+- **ArchUnit** checks the layers. **Spring Modulith** checks the module boundaries, and is used for nothing else.
+- **Spotless**: the same formatting everywhere. **PMD**: bad practices and overly complex methods. **SpotBugs**: real bugs found in the compiled code.
+- **GitHub Actions** runs the same commands as locally: formatting, compilation, tests, PMD, SpotBugs.
 
-## 9. Ce qu'on accepte de perdre
+## 9. What we accept to lose
 
-| Choix | Ce qu'on perd |
+| Choice | What we lose |
 |---|---|
-| Une transaction qui traverse trois modules | Les modules ne sont pas totalement indépendants. En faire des microservices demanderait de réécrire ce passage. |
-| Clés étrangères entre modules | Un test doit créer plus de lignes. |
-| Un seul module Maven | Les frontières sont vérifiées par un test, pas par la compilation. |
-| Mappers à la main | Plus de code à taper, mais rien de caché. |
-| Page de paiement hébergée par Stripe | On ne maîtrise pas son design. Aucune carte ne passe chez nous. |
+| One transaction across three modules | The modules are not fully independent. Turning them into microservices would mean rewriting this part. |
+| Foreign keys between modules | A test has to create more rows. |
+| A single Maven module | Boundaries are checked by a test, not by the compiler. |
+| Hand-written mappers | More code to type, but nothing hidden. |
+| Payment page hosted by Stripe | We do not control its design. No card ever goes through us. |

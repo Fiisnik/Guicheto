@@ -1,9 +1,9 @@
-# 002. Réserver dans une seule transaction
+# 002. Reserve in a single transaction
 
-**Problème.** Réserver doit bloquer les produits et la place du créneau, ou rien du tout, même avec 100 clients en même temps.
+**Problem.** Reserving must hold the products and the place in the slot, or nothing at all, even with 100 customers at the same time.
 
-**Options.** Une transaction locale qui traverse trois modules, ou une suite d'événements avec des annulations en cas d'échec (saga).
+**Options.** One local transaction across three modules, or a chain of events with compensations on failure (saga).
 
-**Choix.** Une transaction locale. Le stock est retiré par une mise à jour SQL qui ne passe que s'il en reste assez. Les verrous sont toujours pris dans le même ordre.
+**Choice.** One local transaction. Stock is taken by an SQL update that only succeeds if enough is left. Locks are always taken in the same order.
 
-**Ce qu'on perd.** Les trois modules sont liés par cette transaction. En sortir un en microservice demanderait de réécrire ce passage. Pour le stock, c'est PostgreSQL qui tranche, pas l'objet Java.
+**What we lose.** The three modules are tied together by this transaction. Moving one of them to a microservice would mean rewriting this part. For stock, PostgreSQL decides, not the Java object.

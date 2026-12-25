@@ -1,54 +1,54 @@
-# Récits
+# User stories
 
-Chaque critère d'acceptation deviendra un test. Les récits des étapes suivantes seront ajoutés au début de chaque étape.
+Each acceptance criterion will become a test. The stories of later steps will be added at the start of each step.
 
-## Étape 2 : squelette et sécurité
+## Step 2: skeleton and security
 
-### 1. Se connecter
+### 1. Log in
 
-En tant que commerçant, je veux me connecter, pour gérer mon commerce.
+As a merchant, I want to log in, so that I can manage my shop.
 
-- Un mauvais mot de passe est refusé, sans dire lequel des deux champs est faux.
-- Une page de gestion demandée sans connexion est refusée.
-- Le jeton reçu contient le commerce, décidé par le serveur.
+- A wrong password is refused, without saying which of the two fields is wrong.
+- A management page requested without logging in is refused.
+- The token contains the shop, decided by the server.
 
-## Étape 3 : boutiques, catalogue et stock
+## Step 3: shops, catalog and stock
 
-### 2. Voir une boutique
+### 2. See a shop
 
-En tant que client, je veux voir les produits d'un commerce, pour choisir.
+As a customer, I want to see a shop's products, so that I can choose.
 
-- La pâtisserie n'affiche que ses produits, avec son logo et ses couleurs.
-- Un produit épuisé reste visible, mais on ne peut pas l'ajouter au panier.
+- The pastry shop only shows its own products, with its logo and colours.
+- A sold-out product stays visible, but cannot be added to the basket.
 
-### 3. Réserver
+### 3. Reserve
 
-En tant que client, je veux que mes produits soient bloqués pendant que je paie, pour ne pas les perdre.
+As a customer, I want my products to be held while I pay, so that I do not lose them.
 
-- 10 disponibles, j'en réserve 2 : il en reste 8.
-- Si un seul produit du panier manque, rien n'est réservé et le produit manquant est indiqué.
-- Une quantité nulle ou négative est refusée.
+- 10 available, I reserve 2: 8 are left.
+- If a single product of the basket is missing, nothing is reserved and the missing product is named.
+- A zero or negative quantity is refused.
 
-### 4. Les derniers produits
+### 4. The last products
 
-En tant que commerçant, je veux ne jamais vendre plus que mon stock, pour ne décevoir personne.
+As a merchant, I want to never sell more than my stock, so that I disappoint nobody.
 
-- 100 clients demandent chacun 1 des 10 derniers gâteaux au même moment : 10 réservations, 90 refus.
-- Le disponible finit à 0, jamais en dessous, vérifié sur un vrai PostgreSQL.
-- Aucune réservation n'est enregistrée deux fois.
+- 100 customers each ask for 1 of the last 10 cakes at the same moment: 10 reservations, 90 refusals.
+- The available quantity ends at 0, never below, checked on a real PostgreSQL.
+- No reservation is saved twice.
 
-### 5. Rester chez soi
+### 5. Stay in my own shop
 
-En tant que commerçant, je veux ne voir que mon commerce, pour que mes données restent privées.
+As a merchant, I want to see only my shop, so that my data stays private.
 
-- Le restaurant demande un produit de la pâtisserie par l'API : réponse « introuvable ».
-- Il ne peut ni le modifier ni le supprimer.
+- The restaurant asks the API for a product of the pastry shop: the answer is "not found".
+- It can neither change it nor delete it.
 
-## Étape 4 : créneaux et commandes
+## Step 4: slots and orders
 
-### 6. Libérer
+### 6. Release
 
-En tant que commerçant, je veux que les réservations non payées soient libérées, pour revendre les produits.
+As a merchant, I want unpaid reservations to be released, so that I can sell the products again.
 
-- Une réservation expire après 10 minutes. Ce délai est réglable.
-- Après l'expiration, les produits redeviennent disponibles, une seule fois.
+- A reservation expires after 10 minutes. This delay can be configured.
+- After it expires, the products become available again, only once.
