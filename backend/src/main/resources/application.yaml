@@ -2,12 +2,12 @@ spring:
   application:
     name: guicheto
   datasource:
-    url: ${GUICHETO_BASE_URL}
+    url: ${GUICHETO_DB_URL}
     username: guicheto_app
-    password: ${GUICHETO_APP_MOT_DE_PASSE}
+    password: ${GUICHETO_APP_PASSWORD}
   flyway:
-    user: guicheto_proprietaire
-    password: ${GUICHETO_PROPRIETAIRE_MOT_DE_PASSE}
+    user: guicheto_owner
+    password: ${GUICHETO_OWNER_PASSWORD}
   jpa:
     open-in-view: false
     hibernate:

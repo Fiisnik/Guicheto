@@ -1,12 +1,12 @@
--- Lancé une seule fois par l'image postgres, à la création du volume.
-\getenv mot_de_passe_proprietaire GUICHETO_PROPRIETAIRE_MOT_DE_PASSE
-\getenv mot_de_passe_app GUICHETO_APP_MOT_DE_PASSE
+-- Run once by the postgres image, when the volume is created.
+\getenv owner_password GUICHETO_OWNER_PASSWORD
+\getenv app_password GUICHETO_APP_PASSWORD
 
-CREATE ROLE guicheto_proprietaire LOGIN PASSWORD :'mot_de_passe_proprietaire';
-CREATE ROLE guicheto_app LOGIN PASSWORD :'mot_de_passe_app';
+CREATE ROLE guicheto_owner LOGIN PASSWORD :'owner_password';
+CREATE ROLE guicheto_app LOGIN PASSWORD :'app_password';
 
-ALTER DATABASE :"DBNAME" OWNER TO guicheto_proprietaire;
+ALTER DATABASE :"DBNAME" OWNER TO guicheto_owner;
 
--- Par défaut, PostgreSQL laisse tout le monde créer des tables temporaires.
+-- By default, PostgreSQL lets everyone create temporary tables.
 REVOKE ALL ON DATABASE :"DBNAME" FROM PUBLIC;
 GRANT CONNECT ON DATABASE :"DBNAME" TO guicheto_app;

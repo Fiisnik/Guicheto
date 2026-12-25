@@ -7,7 +7,7 @@ import org.springframework.modulith.core.ApplicationModules;
 class ModulesTest {
 
     @Test
-    void les_modules_respectent_leurs_frontieres() {
+    void modules_respect_their_boundaries() {
         ApplicationModules.of(GuichetoApplication.class).verify();
     }
 }

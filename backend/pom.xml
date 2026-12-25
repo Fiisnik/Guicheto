@@ -14,7 +14,7 @@
     <artifactId>guicheto</artifactId>
     <version>0.1.0-SNAPSHOT</version>
     <name>Guicheto</name>
-    <description>Click &amp; Collect partagé par plusieurs commerces</description>
+    <description>Click &amp; Collect shared by several shops</description>
 
     <properties>
         <java.version>25</java.version>
@@ -143,7 +143,7 @@
                     </annotationProcessorPaths>
                 </configuration>
             </plugin>
-            <!-- Mockito demande à être chargé comme agent : le JDK bloquera bientôt son chargement automatique. -->
+            <!-- Mockito must be loaded as an agent: the JDK will soon block its automatic loading. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-dependency-plugin</artifactId>
@@ -190,7 +190,7 @@
                 </configuration>
                 <executions>
                     <execution>
-                        <id>mise-en-forme</id>
+                        <id>formatting</id>
                         <phase>verify</phase>
                         <goals>
                             <goal>check</goal>
@@ -202,7 +202,7 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-pmd-plugin</artifactId>
                 <version>${maven-pmd-plugin.version}</version>
-                <!-- Le plugin embarque PMD 7.17 ; on prend la version courante. -->
+                <!-- The plugin ships with PMD 7.17; use the current version. -->
                 <dependencies>
                     <dependency>
                         <groupId>net.sourceforge.pmd</groupId>
@@ -217,7 +217,7 @@
                 </dependencies>
                 <configuration>
                     <rulesets>
-                        <ruleset>${project.basedir}/qualite/pmd.xml</ruleset>
+                        <ruleset>${project.basedir}/quality/pmd.xml</ruleset>
                     </rulesets>
                     <includeTests>true</includeTests>
                     <printFailingErrors>true</printFailingErrors>
@@ -225,7 +225,7 @@
                 </configuration>
                 <executions>
                     <execution>
-                        <id>mauvaises-pratiques</id>
+                        <id>bad-practices</id>
                         <phase>verify</phase>
                         <goals>
                             <goal>check</goal>
@@ -255,9 +255,9 @@
     </build>
 
     <profiles>
-        <!-- Seulement les tests *IT : la qualité et les tests rapides tournent dans l'autre travail de la CI. -->
+        <!-- Only the *IT tests: quality checks and fast tests run in the other CI job. -->
         <profile>
-            <id>conteneurs</id>
+            <id>containers</id>
             <properties>
                 <spotless.check.skip>true</spotless.check.skip>
                 <pmd.skip>true</pmd.skip>
