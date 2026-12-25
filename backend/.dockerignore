@@ -1,0 +1,7 @@
+*
+!.mvn
+!mvnw
+!pom.xml
+!lombok.config
+!src
+src/test

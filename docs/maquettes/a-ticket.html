@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Direction A : le ticket</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;900&family=Sofia+Sans:wght@400;600;700&display=block">
+<style>
+:root{--carte:#f5a8ba;--fond:#4b1231;--encre:#1f0a15;--clair:#fff6f3}
+[data-vue=restaurant]{--carte:#f6c62f;--fond:#123d30;--encre:#14211a;--clair:#fffbea;--bol:#fff;--bol2:#d8e6da}
+*{box-sizing:border-box;min-width:0;margin:0}body{background:var(--carte);color:var(--encre);font:600 16px/1.35 "Sofia Sans",Arial,sans-serif}
+h1,h2,.num{font-family:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;font-weight:900;line-height:.82;letter-spacing:-.01em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px}button:focus-visible{outline:3px solid var(--encre);outline-offset:3px}
+.boutique{max-width:560px;margin:auto;padding-bottom:132px}
+.haut{display:flex;justify-content:space-between;padding:16px 20px 0;font-size:14px}
+.enseigne{padding:16px 20px 20px}.enseigne h1{font-size:132px;margin-left:-4px}.enseigne p{font-size:18px;margin-top:10px}
+/* Une perforation : un trait de points et deux demi-cercles découpés dans les bords. */
+.perfo{height:22px;background:radial-gradient(circle at 0 50%,var(--fond) 10px,transparent 10.5px),radial-gradient(circle at 100% 50%,var(--fond) 10px,transparent 10.5px),radial-gradient(circle,var(--encre) 1.7px,transparent 2px) 20px 50%/10px 6px repeat-x;background-repeat:no-repeat,no-repeat,repeat-x}
+.heure{display:flex;align-items:end;justify-content:space-between;padding:12px 20px 14px}.heure .num{font-size:76px}.heure span{display:block;font-size:15px;margin-bottom:8px}
+.heure button{border:2px solid;border-radius:6px;padding:0 14px}
+.produit{display:grid;grid-template-columns:98px 1fr auto;gap:12px;align-items:center;padding:7px 20px}
+.produit h2{font-size:29px;line-height:.92;font-weight:700}.produit p{font-size:15px;margin-top:4px}.produit em{display:inline-block;white-space:nowrap;font-style:normal;background:var(--encre);color:var(--carte);padding:1px 7px;border-radius:3px;margin-left:6px}
+.fini svg{opacity:.35}.fini h2{text-decoration:line-through;text-decoration-thickness:2px}
+.plus,.pas button{width:44px;font-size:26px;line-height:1}.plus{background:var(--encre);color:var(--carte);border-radius:6px}
+.pas{display:flex;align-items:center;border:2px solid;border-radius:6px}.pas button{width:36px}.pas button:disabled{opacity:.3}.pas b{font:900 28px/1 "Sofia Sans Extra Condensed"}
+.talon{position:fixed;inset:auto 0 0;max-width:560px;margin:auto;background:var(--fond);padding:12px 12px 14px}
+.talon div{display:flex;align-items:center;justify-content:space-between;background:var(--clair);color:var(--encre);padding:12px 14px 12px 24px;border-radius:6px;-webkit-mask:radial-gradient(circle at 0 50%,#0000 10px,#000 10.5px);mask:radial-gradient(circle at 0 50%,#0000 10px,#000 10.5px)}
+.talon .num{font-size:42px}.talon small{font-size:14px;display:block;margin-bottom:4px}.talon button{background:var(--encre);color:var(--clair);border-radius:6px;padding:0 18px;height:54px;font-size:17px}
+/* Commerçant */
+[data-vue=commercant] body{background:var(--fond);color:var(--clair)}.rail{padding:26px 32px;min-height:100vh}
+.rail header{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:26px}.rail h1{font-size:76px;color:var(--carte)}
+.jauges{display:flex;gap:22px}.jauges div{width:104px;font-size:14px}.jauges b{font:900 30px/1 "Sofia Sans Extra Condensed"}.jauges i{display:block;height:8px;background:#ffffff26;margin-top:6px}.jauges i i{margin:0;background:var(--carte);height:100%}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.cols>section>h2{font-size:34px;padding-bottom:14px}
+.bon{background:radial-gradient(circle at 0 76.5px,var(--fond) 9px,#0000 9.5px),radial-gradient(circle at 100% 76.5px,var(--fond) 9px,#0000 9.5px),var(--carte);color:var(--encre);margin:0 0 14px}
+.bon>div:first-child{height:78px;display:flex;justify-content:space-between;align-items:center;padding:4px 18px 0;border-bottom:3px dotted var(--encre)}.bon .num{font-size:66px}.bon .h{font-size:36px}
+.bon ul{list-style:none;padding:12px 18px 0;font-size:17px}.bon li b{display:inline-block;width:26px}.bon button{margin:8px 18px 12px;background:var(--encre);color:var(--carte);border-radius:5px;padding:0 16px}
+.prete{--carte:var(--clair)}.prete .bon button{color:var(--clair)}
+@media(max-width:380px){.produit{grid-template-columns:78px 1fr auto;padding-inline:16px;gap:8px}.produit em{margin-left:0}.talon div{padding-left:20px}.talon small{font-size:13px}.talon button{padding:0 12px;font-size:15px;white-space:nowrap}.talon .num{font-size:36px}}
+@media(max-width:1000px){.jauges{gap:14px}.jauges div{width:96px}.rail{padding:20px 16px}.cols{gap:14px}.bon .num{font-size:52px}.bon .h{font-size:28px}}
+@media(max-width:700px){.cols{grid-template-columns:1fr}.rail header{display:block}.jauges{overflow-x:auto;margin-top:18px}.jauges div{flex:none}}
+</style></head><body><script src="commun.js"></script><script>
+demarrer(() => `<main class="boutique"><div class="haut"><span>Guicheto</span><span>Ouvert jusqu’à 19 h</span></div>
+<header class="enseigne"><h1>${boutique.nom}</h1><p>${boutique.genre}. ${boutique.phrase}</p></header><div class="perfo"></div>
+<section class="heure"><div><span>Retrait aujourd’hui</span><b class="num">${creneau}</b></div><button>Changer l’heure</button></section><div class="perfo"></div>
+${boutique.produits.map(p=>`<article class="produit ${p.reste?'':'fini'}">${dessin(p.id)}<div><h2>${p.nom}</h2><p>${euros(p.prix)}${p.reste>3?'':`<em>${reste(p)}</em>`}</p></div>${quantite(p)}</article>`).join('')}
+<footer class="talon"><div><span><small>${nombre()} articles, retrait ${creneau}</small><b class="num">${euros(total())}</b></span><button>Réserver et payer</button></div></footer></main>`,
+() => `<main class="rail"><header><h1>Ondine</h1><div class="jauges">${CRENEAUX.map(c=>`<div><b>${c.heure}</b><br>${c.pris===CAPACITE?'Complet':`${CAPACITE-c.pris} points libres`}<i><i style="width:${c.pris/CAPACITE*100}%"></i></i></div>`).join('')}</div></header>
+<div class="cols">${[['payee','Commencer'],['preparation','C’est prêt'],['prete','Scanner le retrait']].map(([e,a])=>`<section class="${e}"><h2>${ETATS[e]}${e==='prete'?'s':''}</h2>${COMMANDES.filter(c=>c.etat===e).map(c=>`<article class="bon"><div><b class="num">${c.n}</b><span>${c.nom}</span><b class="num h">${c.heure}</b></div><ul>${c.lignes.map(([q,p])=>`<li><b>${q}</b>${p}</li>`).join('')}</ul><button>${a}</button></article>`).join('')}</section>`).join('')}</div></main>`);
+</script></body></html>

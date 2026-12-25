@@ -1,6 +1,6 @@
 suivi/
 .claude/
-CLAUDE.local.md
+CLAUDE*.md
 .env
 target/
 node_modules/
