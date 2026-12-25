@@ -1,0 +1,9 @@
+suivi/
+.claude/
+CLAUDE.local.md
+.env
+target/
+node_modules/
+.idea/
+*.iml
+.vscode/
